@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV banner: sun over hills -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#1C2633" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#F0B54A" android:pathData="M160,96m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0" />
+    <path android:fillColor="#3F6B4E" android:pathData="M0,120 C60,92 110,104 160,118 C215,134 260,98 320,110 L320,180 L0,180Z" />
+    <path android:fillColor="#2C4E39" android:pathData="M0,146 C70,126 130,140 190,150 C240,158 280,138 320,142 L320,180 L0,180Z" />
+</vector>
