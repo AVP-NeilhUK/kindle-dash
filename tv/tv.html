@@ -412,11 +412,11 @@ function renderAll() {
   const nAlerts = renderAlerts();
   $("stage").classList.toggle("tight", nAlerts > 0);
   $("stage").classList.toggle("tighter", nAlerts > 1);
-  renderTrains(nAlerts ? 5 : 6);
+  renderTrains(nAlerts ? 4 : 5);
   renderBins(); renderRoads(); renderNews(nAlerts ? 3 : 4); renderOTD(); renderArt(); renderFooter();
   renderWeather(); renderTimeline();
   // a squeezed card (lots of alerts) is hidden rather than shown cut in half
-  for (const id of ["otd", "news"]) { const el = $(id); el.style.visibility = ""; if (el.clientHeight < 150) el.style.visibility = "hidden"; }
+  for (const id of ["otd", "news"]) { const el = $(id); el.style.visibility = ""; if (el.clientHeight < 120) el.style.visibility = "hidden"; }
 }
 async function refreshData() {
   try {
@@ -433,7 +433,7 @@ setInterval(renderClock, 10e3);
 setInterval(refreshData, DATA_EVERY);
 setInterval(refreshWeather, WEATHER_EVERY);
 setInterval(shift, SHIFT_EVERY);
-setInterval(() => { renderTrains(document.querySelectorAll(".alert").length ? 5 : 6); renderBins(); renderFooter(); }, 60e3);
+setInterval(() => { renderTrains(document.querySelectorAll(".alert").length ? 4 : 5); renderBins(); renderFooter(); }, 60e3);
 // reload once a day at 04:00 to pick up changes to this page
 setInterval(() => { const n = new Date(); if (n.getHours() === 4 && n.getMinutes() === 0) location.reload(); }, 60e3);
 </script>
