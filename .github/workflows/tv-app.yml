@@ -1,0 +1,39 @@
+name: Build TV app
+# Builds the Google TV app + screensaver (tv/android) and puts the APK at:
+# https://github.com/AVP-NeilhUK/kindle-dash/releases/latest/download/tvdash.apk
+on:
+  workflow_dispatch:
+  push:
+    paths: ["tv/android/**", ".github/workflows/tv-app.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      # Same signing key every build, so a new APK installs over the old one.
+      # Without the APK_KEYSTORE secret a new key is made each time and you must uninstall first.
+      - name: Signing key
+        env:
+          KS: ${{ secrets.APK_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore; fi
+      - name: Build
+        working-directory: tv/android
+        run: gradle assembleDebug --no-daemon
+      - run: cp tv/android/app/build/outputs/apk/debug/app-debug.apk tvdash.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tv-app
+          name: TV Dash app
+          body: "Google TV app and screensaver. Build ${{ github.run_number }}."
+          make_latest: true
+          files: tvdash.apk

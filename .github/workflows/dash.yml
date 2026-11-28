@@ -1,7 +1,7 @@
 name: Render dashboard
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/10 * * * *"   # every 10 min, for the TV trains (free on a public repo)
   workflow_dispatch:
   push:
     paths: [fuel.json]   # every fuel upload from the PC also refreshes the dashboard
@@ -26,6 +26,12 @@ jobs:
       - name: Get Inter font
         run: mkdir -p fonts && curl -sSfL -o fonts/Inter.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf" || true
       - run: python render.py
+        env:
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+          RAIL_KEY: ${{ secrets.RAIL_KEY }}
+      # TV page data. If this step fails, the Kindle image still publishes.
+      - run: python tv_data.py
+        continue-on-error: true
         env:
           TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
           RAIL_KEY: ${{ secrets.RAIL_KEY }}
