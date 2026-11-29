@@ -29,12 +29,16 @@ jobs:
         env:
           TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
           RAIL_KEY: ${{ secrets.RAIL_KEY }}
+          HOME_LAT: ${{ secrets.HOME_LAT }}
+          HOME_LON: ${{ secrets.HOME_LON }}
       # TV page data. If this step fails, the Kindle image still publishes.
       - run: python tv_data.py
         continue-on-error: true
         env:
           TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
           RAIL_KEY: ${{ secrets.RAIL_KEY }}
+          HOME_LAT: ${{ secrets.HOME_LAT }}
+          HOME_LON: ${{ secrets.HOME_LON }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
