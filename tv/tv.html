@@ -477,7 +477,8 @@ function renderAll() {
   // a squeezed card (lots of alerts) is hidden rather than shown cut in half
   for (const id of ["otd", "news"]) { const el = $(id); el.style.visibility = ""; if (el.clientHeight < 120) el.style.visibility = "hidden"; }
   // drop news stories that would be cut off at the bottom of their box
-  const nb = $("news").getBoundingClientRect().bottom - 16;
+  const sc = $("stage").getBoundingClientRect().width / 1920;          // screen pixels per page pixel
+  const nb = $("news").getBoundingClientRect().bottom - 16 * sc;
   for (const it of [...document.querySelectorAll("#news .nitem")].reverse()) if (it.getBoundingClientRect().bottom > nb && document.querySelectorAll("#news .nitem").length > 1) it.remove();
 }
 async function refreshData() {
