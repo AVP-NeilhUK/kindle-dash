@@ -25,14 +25,10 @@ header { display: flex; align-items: flex-end; justify-content: space-between; h
 .day { font-size: 72px; font-weight: 750; letter-spacing: -1.5px; line-height: 1; }
 .date { font-size: 38px; font-weight: 500; color: var(--soft); margin-left: 20px; }
 .moonh { font-size: 24px; color: var(--soft); margin-left: 18px; }
-.tight .now svg { width: 96px; height: 96px; }
-.tight .now .temp { font-size: 88px; }
-.tight .now .cond { font-size: 30px; }
-.tight .rainline { margin: 4px 0 4px; }
-.tight .strip-head { margin-top: 6px; }
-.tight .cell .i { height: 42px; }
-.tight .cell .i svg { width: 44px; height: 44px; }
-.tight .alert { padding: 8px 22px; font-size: 25px; }
+.tight .now svg { width: 120px; height: 120px; }
+.tight .now .temp { font-size: 108px; }
+.tight .rainline { margin: 6px 0 10px; }
+.tight .strip-head { margin-top: 10px; }
 .tighter .now svg { width: 96px; height: 96px; }
 .tighter .now .temp { font-size: 92px; }
 .tighter .cell .i { height: 44px; }
@@ -68,24 +64,20 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 600px 610px
 
 /* weather */
 .now { display: flex; align-items: center; gap: 22px; }
-.now .temp { font-size: 112px; font-weight: 700; letter-spacing: -4px; line-height: 1; }
+.now .temp { font-size: 128px; font-weight: 700; letter-spacing: -4px; line-height: 1; }
 .now .cond { font-size: 34px; font-weight: 650; }
 .now .hl { font-size: 27px; margin-top: 6px; }
 .now .rw { font-size: 24px; color: var(--soft); margin-top: 4px; }
-.rainline { font-size: 26px; font-weight: 600; margin: 8px 0 10px; color: #e8e3d6; }
-.strip { display: grid; border-top: 1px solid var(--line); padding-top: 8px; }
+.rainline { font-size: 27px; font-weight: 600; margin: 12px 0 18px; color: #e8e3d6; }
+.strip { display: grid; border-top: 1px solid var(--line); padding-top: 12px; }
 .strip + .strip { margin-top: 16px; }
-.week .cell .i { height: 44px; }
-.week .cell .v { font-size: 23px; white-space: nowrap; }
-.week .cell .lo { font-size: 20px; font-weight: 600; color: var(--soft); }
-.tighter .weekwrap { display: none; }
 .cell { text-align: center; border-left: 1px solid var(--line); }
 .cell:first-child { border-left: 0; }
 .cell .t { font-size: 20px; color: var(--soft); font-weight: 600; }
-.cell .i { height: 50px; display: flex; align-items: center; justify-content: center; margin: 2px 0; }
+.cell .i { height: 56px; display: flex; align-items: center; justify-content: center; margin: 4px 0; }
 .cell .v { font-size: 28px; font-weight: 700; }
 .cell .r { font-size: 20px; color: var(--blue); font-weight: 600; margin-top: 2px; }
-.strip-head { font-size: 22px; font-weight: 700; margin: 12px 0 2px; display: flex; justify-content: space-between; }
+.strip-head { font-size: 22px; font-weight: 700; margin: 16px 0 4px; display: flex; justify-content: space-between; }
 .strip-head span:last-child { font-weight: 500; color: var(--soft); }
 .sunline { font-size: 22px; color: var(--soft); margin-top: 16px; display: flex; gap: 26px; }
 
@@ -250,7 +242,7 @@ const warnIcon = `<svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 3
 
 // ------------------------------------------------------------ weather (live from Open-Meteo, data.json as fallback)
 async function fetchWeather() {
-  const p = new URLSearchParams({ latitude: LAT, longitude: LON, timezone: "Europe/London", forecast_days: 8, wind_speed_unit: "mph",
+  const p = new URLSearchParams({ latitude: LAT, longitude: LON, timezone: "Europe/London", forecast_days: 2, wind_speed_unit: "mph",
     current: "temperature_2m,weather_code,is_day",
     hourly: "precipitation_probability,precipitation,temperature_2m,weather_code,is_day,apparent_temperature,wind_gusts_10m,cloud_cover",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max,uv_index_max" });
@@ -276,7 +268,6 @@ async function fetchWeather() {
   const tm_parts = ["Night", "Morn", "Aft", "Eve"].map((n, k) => block([0, 1, 2, 3, 4, 5].map(x => t0 + 6 * k + x), n)).filter(Boolean);
   const checks = goChecks(h, d, i0, wet);
   return { checks, hours, tm_parts, now_t: Math.round(c.temperature_2m), now_code: c.weather_code, night: !c.is_day,
-    week: [0, 1, 2, 3, 4, 5, 6].filter(k => k < d.time.length).map(k => ({ label: k === 0 ? "Today" : DAYS[new Date(d.time[k] + "T12:00:00").getDay()].slice(0, 3), ...day(k) })),
     today: day(0), tomorrow: day(1), rain, sunrise: d.sunrise[0].slice(11, 16), sunset: d.sunset[0].slice(11, 16) };
 }
 async function refreshWeather() {
@@ -295,17 +286,15 @@ function renderWeather() {
   const w = W(), el = $("weather");
   if (!w) { el.innerHTML = `<div class="label"><span>Weather</span></div><div class="muted">Weather unavailable</div>`; return; }
   const strip = (bl, cols) => `<div class="strip" style="grid-template-columns:repeat(${cols},1fr)">` + bl.map(b =>
-    `<div class="cell"><div class="t">${esc(b.label)}</div><div class="i">${icon(kind(b.code, b.night), 50)}</div><div class="v">${b.t}°</div><div class="r">${b.rain}%</div></div>`).join("") + `</div>`;
+    `<div class="cell"><div class="t">${esc(b.label)}</div><div class="i">${icon(kind(b.code, b.night), 58)}</div><div class="v">${b.t}°</div><div class="r">${b.rain}%</div></div>`).join("") + `</div>`;
   const t = w.today, tm = w.tomorrow;
   el.innerHTML = `<div class="label"><span>Weather</span><span class="r">${w === LIVE_W ? "" : "<span class='stale'>Live weather unavailable</span>"}</span></div>
-    <div class="now">${icon(kind(w.now_code, w.night), 124)}
+    <div class="now">${icon(kind(w.now_code, w.night), 150)}
       <div class="temp">${w.now_t}°</div>
       <div><div class="cond">${esc(WMO[w.now_code] || "")}</div><div class="hl">High ${t.hi}°  ·  Low ${t.lo}°</div><div class="rw">Rain ${t.rain}%  ·  Wind ${t.wind} mph</div></div></div>
     <div class="rainline">${esc(w.rain)}</div>
     <div class="strip-head"><span>Next 12 hours</span></div>${strip(w.hours || [], 6)}
-    <div class="strip-head"><span>Tomorrow</span><span>${esc(tm.text)}  ·  ${tm.hi}° / ${tm.lo}°  ·  Wind ${tm.wind} mph</span></div>${strip(w.tm_parts || [], 4)}
-    ${w.week ? `<div class="weekwrap"><div class="strip-head"><span>Next 7 days</span></div><div class="strip week" style="grid-template-columns:repeat(7,1fr)">` +
-      w.week.map(b => `<div class="cell"><div class="t">${b.label}</div><div class="i">${icon(kind(b.code, false), 44)}</div><div class="v">${b.hi}° <span class="lo">${b.lo}°</span></div></div>`).join("") + `</div></div>` : ""}`;
+    <div class="strip-head"><span>Tomorrow</span><span>${esc(tm.text)}  ·  ${tm.hi}° / ${tm.lo}°  ·  Wind ${tm.wind} mph</span></div>${strip(w.tm_parts || [], 4)}`;
 }
 
 // ------------------------------------------------------------ header
@@ -470,15 +459,12 @@ function renderFooter() {
 function renderAll() {
   const nAlerts = renderAlerts();
   $("stage").classList.toggle("tight", nAlerts > 0);
-  $("stage").classList.toggle("tighter", nAlerts > 2);   // 3+ warnings need two rows
+  $("stage").classList.toggle("tighter", nAlerts > 1);
   renderGo(nAlerts ? 4 : 5);
   renderBins(); renderRoads(); renderNews(2); renderOTD(); renderArt(); renderFooter();
   renderWeather(); renderTimeline();
   // a squeezed card (lots of alerts) is hidden rather than shown cut in half
   for (const id of ["otd", "news"]) { const el = $(id); el.style.visibility = ""; if (el.clientHeight < 120) el.style.visibility = "hidden"; }
-  // drop news stories that would be cut off at the bottom of their box
-  const nb = $("news").getBoundingClientRect().bottom - 16;
-  for (const it of [...document.querySelectorAll("#news .nitem")].reverse()) if (it.getBoundingClientRect().bottom > nb && document.querySelectorAll("#news .nitem").length > 1) it.remove();
 }
 async function refreshData() {
   try {
@@ -491,6 +477,7 @@ async function refreshData() {
 // ------------------------------------------------------------ start
 fit(); renderClock(); shift();
 refreshData(); refreshWeather(); refreshAir();
+if (document.fonts) document.fonts.ready.then(() => { if (DATA) renderAll(); });   // re-fit once Inter has loaded
 setInterval(refreshAir, 60 * 60e3);
 setInterval(renderClock, 10e3);
 setInterval(refreshData, DATA_EVERY);
