@@ -1,28 +1,28 @@
 {
-    "updated":  "2026-11-28T23:58:31.8524632Z",
-    "forecourts":  19,
+    "updated":  "2026-11-29T08:44:20.1487064Z",
+    "forecourts":  6,
     "fuel_types":  {
-                       "E10":  19,
-                       "E5":  18,
-                       "B7_STANDARD":  18,
-                       "B7_PREMIUM":  16
+                       "E10":  6,
+                       "E5":  6,
+                       "B7_STANDARD":  6,
+                       "B7_PREMIUM":  5
                    },
     "diesel":  {
-                   "price":  182.7,
-                   "brand":  "ASDA BARNES HILL SUPERSTORE",
-                   "name":  "Asda Barnes Hill Superstore",
-                   "place":  "Birmingham",
-                   "km":  5
+                   "price":  187.9,
+                   "brand":  "SAINSBURYS",
+                   "name":  "Sainsburys Blackheath",
+                   "place":  "Rowley Regis",
+                   "km":  2.8
                },
     "priced":  {
-                   "diesel":  18,
-                   "unleaded":  19
+                   "diesel":  6,
+                   "unleaded":  6
                },
     "unleaded":  {
-                     "price":  151.7,
-                     "brand":  "ASDA BARNES HILL SUPERSTORE",
-                     "name":  "Asda Barnes Hill Superstore",
-                     "place":  "Birmingham",
-                     "km":  5
+                     "price":  154.9,
+                     "brand":  "ESSO",
+                     "name":  "Mfg Overend",
+                     "place":  "Cradley Heath / Warley",
+                     "km":  2.4
                  }
 }
