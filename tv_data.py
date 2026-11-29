@@ -116,7 +116,6 @@ def live(now):
         "power": safe("power", R.power),
         "roads": safe("roads", roads),
         "fuel": safe("fuel", R.fuel),
-        "trains": safe("trains", trains),
         "news": safe("news", news),
         "on_this_day": safe("on_this_day", on_this_day, now),
         "art": safe("art", art, now),
