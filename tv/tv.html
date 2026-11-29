@@ -81,7 +81,13 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 600px 610px
 .strip-head span:last-child { font-weight: 500; color: var(--soft); }
 .sunline { font-size: 22px; color: var(--soft); margin-top: 16px; display: flex; gap: 26px; }
 
-/* trains */
+/* before you go */
+.chk { display: flex; align-items: center; gap: 16px; font-size: 26px; padding: 7px 0; }
+.dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--green); }
+.dot.warn { background: var(--amber); }
+.airline { font-size: 22px; color: var(--soft); margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* trains (unused) */
 .trow { display: grid; grid-template-columns: 88px 1fr 40px auto; align-items: center; gap: 14px; font-size: 27px; padding: 9px 0; border-top: 1px solid var(--line); }
 .trow:first-of-type { border-top: 0; }
 .trow .std { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -135,7 +141,7 @@ footer .credit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
         <div class="card grow" id="weather"><div class="label"><span>Weather</span><span id="wsrc"></span></div><div class="muted">Loading…</div></div>
       </div>
       <div class="col">
-        <div class="card" id="trains"><div class="label"><span>Trains</span></div></div>
+        <div class="card" id="go"><div class="label"><span>Before you go</span></div></div>
         <div class="card" id="bins"></div>
         <div class="card grow" id="otd"></div>
       </div>
@@ -232,8 +238,8 @@ const warnIcon = `<svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 3
 async function fetchWeather() {
   const p = new URLSearchParams({ latitude: LAT, longitude: LON, timezone: "Europe/London", forecast_days: 2, wind_speed_unit: "mph",
     current: "temperature_2m,weather_code,is_day",
-    hourly: "precipitation_probability,precipitation,temperature_2m,weather_code,is_day",
-    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max" });
+    hourly: "precipitation_probability,precipitation,temperature_2m,weather_code,is_day,apparent_temperature,wind_gusts_10m,cloud_cover",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max,uv_index_max" });
   const r = await fetch("https://api.open-meteo.com/v1/forecast?" + p);
   if (!r.ok) throw new Error(r.status);
   const j = await r.json(), c = j.current, d = j.daily, h = j.hourly, now = new Date();
@@ -254,12 +260,13 @@ async function fetchWeather() {
   const hours = [0, 1, 2, 3, 4, 5].map(k => block([i0 + 2 * k, i0 + 2 * k + 1], k === 0 ? "Now" : (h.time[i0 + 2 * k] || "").slice(11, 16))).filter(Boolean);
   const t0 = pos[ymd(addDays(now, 1)) + "T00:00"] ?? 24;
   const tm_parts = ["Night", "Morn", "Aft", "Eve"].map((n, k) => block([0, 1, 2, 3, 4, 5].map(x => t0 + 6 * k + x), n)).filter(Boolean);
-  return { hours, tm_parts, now_t: Math.round(c.temperature_2m), now_code: c.weather_code, night: !c.is_day,
+  const checks = goChecks(h, d, i0, wet);
+  return { checks, hours, tm_parts, now_t: Math.round(c.temperature_2m), now_code: c.weather_code, night: !c.is_day,
     today: day(0), tomorrow: day(1), rain, sunrise: d.sunrise[0].slice(11, 16), sunset: d.sunset[0].slice(11, 16) };
 }
 async function refreshWeather() {
   try { LIVE_W = await fetchWeather(); LIVE_W_AT = Date.now(); } catch (e) { console.log("weather live failed", e); }
-  renderWeather(); renderTimeline();
+  renderWeather(); renderTimeline(); renderGo();
 }
 const W = () => (LIVE_W && Date.now() - LIVE_W_AT < 3 * 3600e3) ? LIVE_W : (DATA && DATA.weather);
 
@@ -317,32 +324,67 @@ function renderAlerts() {
   return out.length;
 }
 
-// ------------------------------------------------------------ trains
-function trainTime(s, now) {           // "07:41" -> Date today (or tomorrow, after midnight)
-  if (!/^\d\d:\d\d$/.test(s)) return null;
-  const d = new Date(now); d.setHours(+s.slice(0, 2), +s.slice(3, 5), 0, 0);
-  if (d - now < -12 * 3600e3) d.setDate(d.getDate() + 1);
-  return d;
+// ------------------------------------------------------------ before you go (from the live forecast) + air and pollen
+function goChecks(h, d, i0, wet) {
+  const n = h.time.length, hr = i => h.time[i].slice(11, 16), hh = i => +h.time[i].slice(11, 13);
+  const nx = [...Array(12)].map((_, k) => i0 + k).filter(i => i < n);            // next 12 hours
+  const warn = [], info = [];
+  const snow = nx.find(i => [71, 73, 75, 77, 85, 86].includes(h.weather_code[i]));
+  if (snow !== undefined) warn.push(snow === i0 ? "Snowing now" : `Snow expected from ${hr(snow)}`);
+  const morn = [...Array(24)].map((_, k) => i0 + k).filter(i => i < n && hh(i) <= 9);  // overnight to 10am
+  const frost = morn.find(i => h.temperature_2m[i] <= 1);
+  if (frost !== undefined) warn.push(frost === i0 ? "Frosty now: allow time to de-ice the car" : `Frost likely by ${hr(frost)}: allow time to de-ice the car`);
+  const gi = nx.reduce((a, i) => (h.wind_gusts_10m[i] > h.wind_gusts_10m[a] ? i : a), nx[0]);
+  if (h.wind_gusts_10m[gi] >= 35) warn.push(`Gusts up to ${Math.round(h.wind_gusts_10m[gi])} mph around ${hr(gi)}`);
+  const fog = nx.find(i => h.weather_code[i] === 45 || h.weather_code[i] === 48);
+  if (fog !== undefined) warn.push(fog === i0 ? "Foggy now: allow extra time" : `Fog expected from ${hr(fog)}`);
+  const w = nx.find(i => wet(i)), maybe = nx.find(i => (h.precipitation_probability[i] || 0) >= 30);
+  if (w !== undefined) warn.push(w === i0 ? "Umbrella: raining now" : `Umbrella: rain likely from ${hr(w)}`);
+  else if (maybe !== undefined) info.push(`Maybe an umbrella: ${h.precipitation_probability[maybe]}% chance at ${hr(maybe)}`);
+  else info.push("No umbrella needed");
+  const feels = Math.round(Math.min(...nx.map(i => h.apparent_temperature[i])));
+  if (feels < 4) warn.push(`Big coat: feels like ${feels}° at its coldest`);
+  else if (feels < 12) info.push(`Coat: feels like ${feels}° at its coldest`);
+  else info.push("No coat needed");
+  for (const k of [0, 1]) {                                                       // low sun after sunrise / before sunset
+    for (const t of [d.sunrise[k], d.sunset[k]]) {
+      const ref = t === d.sunrise[k] ? +t.slice(11, 13) + 1 : +t.slice(11, 13) - 1;
+      const i = nx.find(j => h.time[j].slice(0, 10) === t.slice(0, 10) && hh(j) === ref);
+      if (i !== undefined && h.cloud_cover[i] < 40 && !info.some(x => x.startsWith("Low sun")))
+        info.push(`Low sun around ${hr(i)}: dazzle risk when driving`);
+    }
+  }
+  if ((d.uv_index_max[0] || 0) >= 5 && new Date().getHours() < 16) info.push(`High UV today (${Math.round(d.uv_index_max[0])}): sun cream`);
+  return [...warn.map(t => ({ warn: true, t })), ...info.map(t => ({ warn: false, t }))];
 }
-function renderTrains(maxRows) {
-  const el = $("trains"), tr = DATA && DATA.trains, now = new Date();
-  const name = (DATA && DATA.settings && DATA.settings.station) || "Cradley Heath";
-  const age = DATA ? (now - new Date(DATA.updated)) / 60e3 : 0;
-  const asof = DATA ? `<span class="r ${age > 25 ? "stale" : ""}">as of ${hhmm(new Date(DATA.updated))}</span>` : "";
-  if (!tr) { el.innerHTML = `<div class="label"><span>Trains from ${esc(name)}</span></div><div class="muted">Departures unavailable</div>`; return; }
-  const rows = tr.rows.filter(r => {                       // drop trains that have already left
-    const std = trainTime(r.std, now); if (!std) return true;
-    if (r.etd === "Cancelled") return std > now - 60e3;
-    const exp = trainTime(r.etd, now) || (r.etd === "Delayed" ? new Date(+std + 30 * 60e3) : std);
-    return exp > now - 60e3;
-  }).slice(0, maxRows);
-  const st = r => r.etd === "On time" || r.etd === "" ? `<span class="st ok">On time</span>` :
-    r.etd === "Cancelled" ? `<span class="st cx">Cancelled</span>` :
-    /^\d\d:\d\d$/.test(r.etd) ? `<span class="st late">${r.etd}</span>` : `<span class="st late">${esc(r.etd)}</span>`;
-  el.innerHTML = `<div class="label"><span>Trains from ${esc(name)}</span>${asof}</div>` +
-    (rows.length ? rows.map(r => `<div class="trow"><span class="std">${esc(r.std)}</span><span class="dest">${esc(r.dest)}</span><span class="plat">${r.plat ? "P" + esc(r.plat) : ""}</span>${st(r)}</div>`).join("")
-      : `<div class="muted">No more departures listed</div>`) +
-    ((tr.messages || [])[0] ? `<div class="tmsg clamp2">${esc(tr.messages[0])}</div>` : "");
+async function fetchAir() {
+  const p = new URLSearchParams({ latitude: LAT, longitude: LON, timezone: "Europe/London", forecast_days: 1,
+    current: "european_aqi", hourly: "alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen" });
+  const r = await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?" + p);
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json(), aqi = j.current.european_aqi;
+  const band = aqi == null ? "" : aqi <= 20 ? "Good" : aqi <= 40 ? "Fair" : aqi <= 60 ? "Moderate" : aqi <= 80 ? "Poor" : aqi <= 100 ? "Very poor" : "Extremely poor";
+  let top = null;
+  for (const k of ["grass", "birch", "alder", "mugwort", "olive", "ragweed"]) {
+    const v = Math.max(0, ...(j.hourly[k + "_pollen"] || []).filter(x => x != null));
+    if (!top || v > top.v) top = { name: k, v };
+  }
+  const lvl = !top || top.v < 1 ? "" : top.v < 10 ? "low" : top.v < 50 ? "moderate" : top.v < 200 ? "high" : "very high";
+  return { aqi, band, pollen: lvl ? `${top.name[0].toUpperCase() + top.name.slice(1)} pollen ${lvl}` : "No pollen" };
+}
+let AIR = null;
+async function refreshAir() {
+  try { AIR = await fetchAir(); } catch (e) { console.log("air failed", e); }
+  renderGo();
+}
+function renderGo(maxLines) {
+  maxLines = maxLines || (document.querySelectorAll(".alert").length ? 4 : 5);
+  const el = $("go"), w = (LIVE_W && Date.now() - LIVE_W_AT < 3 * 3600e3) ? LIVE_W : null;
+  let h = `<div class="label"><span>Before you go</span></div>`;
+  h += w && w.checks ? w.checks.slice(0, maxLines).map(c => `<div class="chk"><span class="dot${c.warn ? " warn" : ""}"></span><span>${esc(c.t)}</span></div>`).join("")
+    : `<div class="muted">Waiting for the live forecast</div>`;
+  if (AIR) h += `<div class="airline">Air: ${esc(AIR.band)}${AIR.aqi != null ? ` (EU index ${Math.round(AIR.aqi)})` : ""}  ·  ${esc(AIR.pollen)}</div>`;
+  el.innerHTML = h;
 }
 
 // ------------------------------------------------------------ bins (worked out here, so the Wednesday/Thursday highlight is exact)
@@ -412,7 +454,7 @@ function renderAll() {
   const nAlerts = renderAlerts();
   $("stage").classList.toggle("tight", nAlerts > 0);
   $("stage").classList.toggle("tighter", nAlerts > 1);
-  renderTrains(nAlerts ? 4 : 5);
+  renderGo(nAlerts ? 4 : 5);
   renderBins(); renderRoads(); renderNews(nAlerts ? 3 : 4); renderOTD(); renderArt(); renderFooter();
   renderWeather(); renderTimeline();
   // a squeezed card (lots of alerts) is hidden rather than shown cut in half
@@ -428,12 +470,13 @@ async function refreshData() {
 
 // ------------------------------------------------------------ start
 fit(); renderClock(); shift();
-refreshData(); refreshWeather();
+refreshData(); refreshWeather(); refreshAir();
+setInterval(refreshAir, 60 * 60e3);
 setInterval(renderClock, 10e3);
 setInterval(refreshData, DATA_EVERY);
 setInterval(refreshWeather, WEATHER_EVERY);
 setInterval(shift, SHIFT_EVERY);
-setInterval(() => { renderTrains(document.querySelectorAll(".alert").length ? 4 : 5); renderBins(); renderFooter(); }, 60e3);
+setInterval(() => { renderBins(); renderFooter(); }, 60e3);
 // reload once a day at 04:00 to pick up changes to this page
 setInterval(() => { const n = new Date(); if (n.getHours() === 4 && n.getMinutes() === 0) location.reload(); }, 60e3);
 </script>
