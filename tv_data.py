@@ -121,7 +121,7 @@ def live(now):
         "on_this_day": safe("on_this_day", on_this_day, now),
         "art": safe("art", art, now),
         "bank_holidays": safe("bank_holidays", bank_holidays),
-        "settings": {"lat": R.LAT, "lon": R.LON, "station": R.STATION_NAME,
+        "settings": {"station": R.STATION_NAME,
                      "bin_anchor": R.BIN_ANCHOR.isoformat(), "power_radius_km": R.POWER_RADIUS_KM},
     }
 

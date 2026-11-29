@@ -15,7 +15,8 @@ import requests
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 # ---------------------------------------------------------------- settings
-LAT, LON = 52.4502, -2.0509          # Halesowen
+LAT = float(os.environ.get("HOME_LAT") or 52.45)   # exact point from the HOME_LAT/HOME_LON secrets,
+LON = float(os.environ.get("HOME_LON") or -2.05)   # rounded Halesowen (about 1 km) if they are missing
 STATION = "CRA"                      # Cradley Heath
 STATION_NAME = "Cradley Heath"
 NEWS_RSS = "https://www.halesowennews.co.uk/news/rss/"
