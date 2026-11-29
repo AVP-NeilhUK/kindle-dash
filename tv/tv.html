@@ -152,7 +152,7 @@ footer .credit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 // ------------------------------------------------------------ settings
 const Q = new URLSearchParams(location.search);
 const DATA_URL = Q.get("data") || "data.json";
-const LAT = 52.4502, LON = -2.0509;
+const LAT = 52.45, LON = -2.05;            // rounded to about 1 km: this page is public
 const BIN_ANCHOR = "2026-11-12";            // a Thursday that is Black + Green + Food week
 const NIGHT_FROM = 23, NIGHT_UNTIL = 6;      // dim the screen between these hours
 const DATA_EVERY = 2 * 60e3, WEATHER_EVERY = 10 * 60e3, SHIFT_EVERY = 4 * 60e3;
