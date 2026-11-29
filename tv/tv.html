@@ -150,7 +150,7 @@ footer .credit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
         <div class="card grow" id="news"></div>
       </div>
     </main>
-    <footer><span class="credit" id="credit"></span><span class="pw" id="pw"></span><span id="upd"></span></footer>
+    <footer><span class="credit" id="credit"></span><span class="pw" id="pw"></span><span id="dbg" style="font-size:15px;opacity:.6"></span><span id="upd"></span></footer>
   </div>
 </div>
 <script>
@@ -176,14 +176,22 @@ const mins = s => parseInt(s.slice(0, 2)) * 60 + parseInt(s.slice(3, 5));
 let DATA = null, LIVE_W = null, LIVE_W_AT = 0;
 
 // fit the 1920x1080 stage to whatever size the TV's WebView reports
+// Android TV web views can report a layout width bigger than what's on screen,
+// so size to the visible area (visualViewport) when the browser offers it.
 function fit() {
-  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const vv = window.visualViewport;
+  const w = vv ? vv.width : innerWidth, h = vv ? vv.height : innerHeight;
+  const s = Math.min(w / 1920, h / 1080);
   const st = $("stage");
   st.style.transform = `scale(${s})`;
-  st.style.left = (innerWidth - 1920 * s) / 2 + "px";
-  st.style.top = (innerHeight - 1080 * s) / 2 + "px";
+  st.style.left = (w - 1920 * s) / 2 + "px";
+  st.style.top = (h - 1080 * s) / 2 + "px";
+  const dbg = $("dbg");
+  if (dbg) dbg.textContent = `view ${Math.round(w)}x${Math.round(h)} inner ${innerWidth}x${innerHeight} screen ${screen.width}x${screen.height} dpr ${devicePixelRatio}`;
 }
 addEventListener("resize", fit);
+if (window.visualViewport) visualViewport.addEventListener("resize", fit);
+setTimeout(fit, 500); setTimeout(fit, 3000);
 
 // slow pixel shift against burn-in: walks round a small square, 6 px max
 let shiftN = 0;
