@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-05T16:58:30.7601378Z",
+    "updated":  "2026-12-05T17:58:23.3051801Z",
     "forecourts":  6,
     "fuel_types":  {
                        "E10":  6,
@@ -8,11 +8,11 @@
                        "B7_PREMIUM":  5
                    },
     "diesel":  {
-                   "price":  184.9,
-                   "brand":  "Falcon Halesowen",
-                   "name":  "Falcon Halesowen",
-                   "place":  "Halesowen",
-                   "km":  0.4
+                   "price":  185.9,
+                   "brand":  "ESSO",
+                   "name":  "Mfg Overend",
+                   "place":  "Cradley Heath / Warley",
+                   "km":  2.4
                },
     "priced":  {
                    "diesel":  6,
