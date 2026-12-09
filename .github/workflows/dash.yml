@@ -3,8 +3,7 @@ on:
   schedule:
     - cron: "*/10 * * * *"   # every 10 min, for the TV trains (free on a public repo)
   workflow_dispatch:
-  push:
-    paths: [fuel.json]   # every fuel upload from the PC also refreshes the dashboard
+  # no push trigger: the 10-minute schedule picks up new fuel prices anyway
 permissions:
   contents: write
   pages: write
@@ -42,7 +41,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
-      - uses: actions/deploy-pages@v4
+      # GitHub sometimes can't find the artifact it has just uploaded.
+      # Wait and try once more before calling the run a failure.
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
       # GitHub switches off scheduled jobs after 60 days without a commit.
       # This makes an empty commit every 30 days so that never happens.
       - name: Keep schedule alive
