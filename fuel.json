@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-09T22:58:22.3988727Z",
+    "updated":  "2026-12-09T23:58:23.2064403Z",
     "forecourts":  6,
     "fuel_types":  {
                        "E10":  6,
@@ -19,10 +19,10 @@
                    "unleaded":  6
                },
     "unleaded":  {
-                     "price":  151.9,
-                     "brand":  "SAINSBURYS",
-                     "name":  "Sainsburys Blackheath",
-                     "place":  "Rowley Regis",
-                     "km":  2.8
+                     "price":  149.9,
+                     "brand":  "ESSO",
+                     "name":  "Mfg Overend",
+                     "place":  "Cradley Heath / Warley",
+                     "km":  2.4
                  }
 }
