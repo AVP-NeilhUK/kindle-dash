@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-10T04:58:23.2215340Z",
+    "updated":  "2026-12-10T05:59:07.0853143Z",
     "forecourts":  6,
     "fuel_types":  {
                        "E10":  6,
@@ -9,10 +9,10 @@
                    },
     "diesel":  {
                    "price":  183.9,
-                   "brand":  "ESSO",
-                   "name":  "Mfg Overend",
-                   "place":  "Cradley Heath / Warley",
-                   "km":  2.4
+                   "brand":  "SAINSBURYS",
+                   "name":  "Sainsburys Blackheath",
+                   "place":  "Rowley Regis",
+                   "km":  2.8
                },
     "priced":  {
                    "diesel":  6,
@@ -20,9 +20,9 @@
                },
     "unleaded":  {
                      "price":  149.9,
-                     "brand":  "ESSO",
-                     "name":  "Mfg Overend",
-                     "place":  "Cradley Heath / Warley",
-                     "km":  2.4
+                     "brand":  "SAINSBURYS",
+                     "name":  "Sainsburys Blackheath",
+                     "place":  "Rowley Regis",
+                     "km":  2.8
                  }
 }
