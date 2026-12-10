@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-10T22:58:28.1660250Z",
+    "updated":  "2026-12-10T23:58:35.6887896Z",
     "forecourts":  6,
     "fuel_types":  {
                        "E10":  6,
@@ -8,11 +8,11 @@
                        "B7_PREMIUM":  5
                    },
     "diesel":  {
-                   "price":  183.9,
-                   "brand":  "SAINSBURYS",
-                   "name":  "Sainsburys Blackheath",
-                   "place":  "Rowley Regis",
-                   "km":  2.8
+                   "price":  182.9,
+                   "brand":  "ESSO",
+                   "name":  "Mfg Shortcross",
+                   "place":  "Birmingham",
+                   "km":  0.6
                },
     "priced":  {
                    "diesel":  6,
@@ -20,9 +20,9 @@
                },
     "unleaded":  {
                      "price":  149.9,
-                     "brand":  "SAINSBURYS",
-                     "name":  "Sainsburys Blackheath",
-                     "place":  "Rowley Regis",
-                     "km":  2.8
+                     "brand":  "ESSO",
+                     "name":  "Mfg Shortcross",
+                     "place":  "Birmingham",
+                     "km":  0.6
                  }
 }
