@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-11T22:58:23.8906823Z",
+    "updated":  "2026-12-11T23:58:23.5726972Z",
     "forecourts":  6,
     "fuel_types":  {
                        "E10":  6,
@@ -8,11 +8,11 @@
                        "B7_PREMIUM":  5
                    },
     "diesel":  {
-                   "price":  182.9,
+                   "price":  181.9,
                    "brand":  "ESSO",
-                   "name":  "Mfg Shortcross",
-                   "place":  "Birmingham",
-                   "km":  0.6
+                   "name":  "Mfg Overend",
+                   "place":  "Cradley Heath / Warley",
+                   "km":  2.4
                },
     "priced":  {
                    "diesel":  6,
@@ -21,8 +21,8 @@
     "unleaded":  {
                      "price":  149.9,
                      "brand":  "ESSO",
-                     "name":  "Mfg Shortcross",
-                     "place":  "Birmingham",
-                     "km":  0.6
+                     "name":  "Mfg Overend",
+                     "place":  "Cradley Heath / Warley",
+                     "km":  2.4
                  }
 }
