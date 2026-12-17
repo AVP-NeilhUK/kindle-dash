@@ -11,7 +11,8 @@
   --card: rgba(13,17,23,.74); --amber: #f0b54a; --red: #e5604f; --green: #7cc59a; --blue: #7fb2e5;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; background: #0b0e13; overflow: hidden; cursor: none; }
+html, body { width: 100%; height: 100%; background: #0b0e13; overflow: hidden; }
+body.idle { cursor: none; }   /* pointer hides after 3 s still; the TV has none anyway */
 body { font-family: "Inter", "Roboto", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
 #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
 #bg { position: absolute; inset: -20px; background: #1a1f27 center / cover no-repeat; transition: opacity 2s; }
@@ -491,6 +492,8 @@ async function refreshData() {
 
 // ------------------------------------------------------------ start
 fit(); renderClock(); shift();
+let idleT; document.body.classList.add("idle");
+addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 3000); });
 refreshData(); refreshWeather(); refreshAir();
 if (document.fonts) document.fonts.ready.then(() => { if (DATA) renderAll(); });   // re-fit once Inter has loaded
 setInterval(refreshAir, 60 * 60e3);
