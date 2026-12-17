@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-17T12:58:21.7136269Z",
+    "updated":  "2026-12-17T13:59:07.9724316Z",
     "forecourts":  6,
     "fuel_types":  {
                        "E10":  6,
@@ -9,10 +9,10 @@
                    },
     "diesel":  {
                    "price":  179.9,
-                   "brand":  "ESSO",
-                   "name":  "Mfg Shortcross",
+                   "brand":  "HARVEST ENERGY",
+                   "name":  "Woodgate Service Station Limited",
                    "place":  "Birmingham",
-                   "km":  0.6
+                   "km":  2.7
                },
     "priced":  {
                    "diesel":  6,
