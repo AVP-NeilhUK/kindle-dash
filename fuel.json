@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-21T12:58:23.1614023Z",
+    "updated":  "2026-12-21T14:58:31.6574959Z",
     "forecourts":  6,
     "fuel_types":  {
                        "E10":  6,
@@ -9,10 +9,10 @@
                    },
     "diesel":  {
                    "price":  179.9,
-                   "brand":  "ESSO",
-                   "name":  "Mfg Shortcross",
-                   "place":  "Birmingham",
-                   "km":  0.6
+                   "brand":  "Falcon Halesowen",
+                   "name":  "Falcon Halesowen",
+                   "place":  "Halesowen",
+                   "km":  0.4
                },
     "priced":  {
                    "diesel":  6,
